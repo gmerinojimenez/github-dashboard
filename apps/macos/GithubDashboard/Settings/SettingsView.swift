@@ -1,0 +1,114 @@
+import SwiftUI
+import GitHubDashboardKit
+
+struct SettingsView: View {
+    @Environment(AppState.self) private var state
+
+    var body: some View {
+        TabView {
+            accountTab.tabItem { Label("Account", systemImage: "person.crop.circle") }
+            notificationsTab.tabItem { Label("Notifications", systemImage: "bell") }
+            mutedTab.tabItem { Label("Muted PRs", systemImage: "bell.slash") }
+        }
+        .frame(width: 520, height: 420)
+        .padding()
+    }
+
+    private var accountTab: some View {
+        Form {
+            if state.isAuthenticated {
+                Text("Connected to GitHub.")
+                Button("Sign out") {
+                    Task { await state.signOut() }
+                }
+            } else {
+                Text("Connect your GitHub account to start tracking PRs.")
+                Button("Connect with GitHub") {
+                    Task { await state.connect() }
+                }
+            }
+            if let err = state.lastError {
+                Text(err).font(.caption).foregroundStyle(.red).textSelection(.enabled)
+            }
+        }
+    }
+
+    private var notificationsTab: some View {
+        Form {
+            Picker("Scope", selection: scopeBinding) {
+                Text("None").tag(NotificationScope.none)
+                Text("Only mine").tag(NotificationScope.mineOnly)
+                Text("Only review").tag(NotificationScope.reviewOnly)
+                Text("Both").tag(NotificationScope.both)
+            }
+            Section("Events") {
+                ForEach(EventKind.allCases, id: \.self) { kind in
+                    Toggle(kindLabel(kind), isOn: kindBinding(kind))
+                }
+            }
+            Picker("Polling interval", selection: intervalBinding) {
+                Text("1 minute").tag(60)
+                Text("3 minutes").tag(180)
+                Text("5 minutes").tag(300)
+                Text("10 minutes").tag(600)
+            }
+        }
+    }
+
+    private var mutedTab: some View {
+        let muted = state.snapshot.pullRequests.filter { state.settings.mutedPRIds.contains($0.id) }
+        return List {
+            if muted.isEmpty {
+                Text("No muted PRs.").foregroundStyle(.secondary)
+            } else {
+                ForEach(muted) { pr in
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(pr.title).lineLimit(1)
+                            Text("\(pr.repository) #\(pr.number)").font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        Button("Unmute") { Task { await state.toggleMute(pr) } }
+                    }
+                }
+            }
+        }
+    }
+
+    private var scopeBinding: Binding<NotificationScope> {
+        Binding(
+            get: { state.settings.scope },
+            set: { new in Task { await state.updateSettings { $0.scope = new } } }
+        )
+    }
+
+    private func kindBinding(_ kind: EventKind) -> Binding<Bool> {
+        Binding(
+            get: { state.settings.enabledKinds.contains(kind) },
+            set: { enabled in
+                Task {
+                    await state.updateSettings {
+                        if enabled { $0.enabledKinds.insert(kind) } else { $0.enabledKinds.remove(kind) }
+                    }
+                }
+            }
+        )
+    }
+
+    private var intervalBinding: Binding<Int> {
+        Binding(
+            get: { state.settings.pollingIntervalSeconds },
+            set: { new in Task { await state.updateSettings { $0.pollingIntervalSeconds = new } } }
+        )
+    }
+
+    private func kindLabel(_ kind: EventKind) -> String {
+        switch kind {
+        case .comment: return "New comments"
+        case .ciFailed: return "Failed CI jobs"
+        case .reviewRequested: return "Review requested"
+        case .merged: return "PR merged"
+        case .postMergeCIFailed: return "Post-merge CI failures"
+        }
+    }
+}
