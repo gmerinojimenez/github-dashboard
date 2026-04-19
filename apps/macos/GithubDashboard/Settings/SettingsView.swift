@@ -20,7 +20,7 @@ struct SettingsView: View {
                 TextField("Client ID", text: clientIdBinding)
                     .textFieldStyle(.roundedBorder)
                     .disableAutocorrection(true)
-                Text("Create an OAuth App on GitHub with callback githubdashboard://oauth-callback and paste its Client ID here.")
+                Text("Create a GitHub OAuth App, enable Device Flow in its settings, then paste the Client ID here.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
@@ -29,17 +29,48 @@ struct SettingsView: View {
                     Button("Sign out") {
                         Task { await state.signOut() }
                     }
+                } else if let challenge = state.pendingChallenge {
+                    deviceCodePanel(challenge: challenge)
                 } else {
-                    Button("Connect with GitHub") {
+                    Button(state.isConnecting ? "Connecting…" : "Connect with GitHub") {
                         Task { await state.connect() }
                     }
-                    .disabled(state.settings.oauthClientId.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .disabled(
+                        state.isConnecting ||
+                        state.settings.oauthClientId.trimmingCharacters(in: .whitespaces).isEmpty
+                    )
                 }
             }
             if let err = state.lastError {
                 Text(err).font(.caption).foregroundStyle(.red).textSelection(.enabled)
             }
         }
+    }
+
+    private func deviceCodePanel(challenge: DeviceFlowChallenge) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Enter this code on github.com:").font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Text(challenge.userCode)
+                    .font(.system(.title2, design: .monospaced).weight(.bold))
+                    .textSelection(.enabled)
+                Spacer()
+                Button("Copy") {
+                    let pb = NSPasteboard.general
+                    pb.clearContents()
+                    pb.setString(challenge.userCode, forType: .string)
+                }
+            }
+            HStack {
+                Link("Open \(challenge.verificationURI.host ?? "github.com")", destination: challenge.verificationURI)
+                Spacer()
+                Button("Cancel", role: .cancel) { state.cancelConnect() }
+            }
+            Text("The code was also copied to your clipboard. Waiting for authorization…")
+                .font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.08)))
     }
 
     private var clientIdBinding: Binding<String> {

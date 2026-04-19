@@ -31,9 +31,6 @@ targets:
         CFBundleVersion: "1"
         LSUIElement: false
         NSHumanReadableCopyright: ""
-        CFBundleURLTypes:
-          - CFBundleURLName: com.githubdashboard.oauth
-            CFBundleURLSchemes: [githubdashboard]
     entitlements:
       path: GithubDashboard/Resources/GithubDashboard.entitlements
       properties:

@@ -26,8 +26,8 @@ packages/
 
 1. GitHub → Settings → Developer settings → OAuth Apps → New OAuth App.
 2. Homepage URL: anything (e.g. `https://example.com`).
-3. Authorization callback URL: `githubdashboard://oauth-callback`.
-4. Enable "Device Flow" is **not** required; we use the web flow with PKCE.
+3. Authorization callback URL: anything (e.g. `https://example.com`). We don't use it — auth is done via the device flow — but GitHub requires the field to be filled.
+4. **Check "Enable Device Flow"** and save.
 5. Copy the **Client ID**.
 
 ## Build & run
@@ -43,7 +43,7 @@ Then press ⌘R in Xcode. On first launch:
 1. Accept notification permission.
 2. Open **Settings → Account**.
 3. Paste your GitHub OAuth **Client ID** into the text field.
-4. Click **Connect with GitHub**, authorize in the browser, and you're in.
+4. Click **Connect with GitHub**. The app will open `https://github.com/login/device` in your browser and copy a one-time code to your clipboard; paste it there and authorize. The app finishes the flow automatically.
 
 ## How it works
 

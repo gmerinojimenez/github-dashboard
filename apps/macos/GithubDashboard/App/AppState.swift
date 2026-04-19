@@ -10,6 +10,8 @@ final class AppState {
     var isAuthenticated: Bool = false
     var isRefreshing: Bool = false
     var lastError: String?
+    var pendingChallenge: DeviceFlowChallenge?
+    var isConnecting: Bool = false
 
     private let storage: StorageProtocol
     private let client: GitHubClient
@@ -48,15 +50,26 @@ final class AppState {
     }
 
     func connect() async {
+        guard !isConnecting else { return }
+        isConnecting = true
+        lastError = nil
+        defer { isConnecting = false; pendingChallenge = nil }
         do {
-            try await oauth.connect(clientId: settings.oauthClientId)
+            let challenge = try await oauth.startDeviceFlow(clientId: settings.oauthClientId)
+            pendingChallenge = challenge
+            oauth.openVerificationURL(challenge)
+            _ = try await oauth.pollForToken(challenge: challenge, clientId: settings.oauthClientId)
             isAuthenticated = true
-            lastError = nil
             await refresh()
             await engine.start()
         } catch {
-            lastError = String(describing: error)
+            lastError = (error as? LocalizedError)?.errorDescription ?? String(describing: error)
         }
+    }
+
+    func cancelConnect() {
+        pendingChallenge = nil
+        isConnecting = false
     }
 
     func signOut() async {
