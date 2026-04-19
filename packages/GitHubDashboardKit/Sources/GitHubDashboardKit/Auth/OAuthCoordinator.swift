@@ -7,12 +7,13 @@ import AppKit
 #endif
 
 public struct OAuthConfig: Sendable {
-    public let clientId: String
     public let redirectURI: String
     public let scopes: [String]
 
-    public init(clientId: String, redirectURI: String = "githubdashboard://oauth-callback", scopes: [String] = ["repo", "read:org", "notifications"]) {
-        self.clientId = clientId
+    public init(
+        redirectURI: String = "githubdashboard://oauth-callback",
+        scopes: [String] = ["repo", "read:org", "notifications"]
+    ) {
         self.redirectURI = redirectURI
         self.scopes = scopes
     }
@@ -24,6 +25,7 @@ public enum OAuthError: Error, Sendable {
     case tokenExchangeFailed(Int)
     case cancelled
     case platformUnavailable
+    case missingClientId
 }
 
 public protocol TokenStore: TokenProvider {
@@ -46,18 +48,20 @@ public final class OAuthCoordinator: NSObject, ASWebAuthenticationPresentationCo
     private let store: TokenStore
     private let session: URLSession
 
-    public init(config: OAuthConfig, store: TokenStore, session: URLSession = .shared) {
+    public init(config: OAuthConfig = OAuthConfig(), store: TokenStore, session: URLSession = .shared) {
         self.config = config
         self.store = store
         self.session = session
     }
 
-    public func connect() async throws {
+    public func connect(clientId: String) async throws {
+        let trimmed = clientId.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { throw OAuthError.missingClientId }
         let pkce = PKCE()
         let state = UUID().uuidString
-        let authURL = buildAuthorizeURL(pkce: pkce, state: state)
+        let authURL = buildAuthorizeURL(clientId: trimmed, pkce: pkce, state: state)
         let code = try await performAuthSession(url: authURL, state: state)
-        let token = try await exchangeCode(code, verifier: pkce.verifier)
+        let token = try await exchangeCode(code, clientId: trimmed, verifier: pkce.verifier)
         try store.setToken(token)
     }
 
@@ -69,10 +73,10 @@ public final class OAuthCoordinator: NSObject, ASWebAuthenticationPresentationCo
         try store.token()
     }
 
-    private func buildAuthorizeURL(pkce: PKCE, state: String) -> URL {
+    private func buildAuthorizeURL(clientId: String, pkce: PKCE, state: String) -> URL {
         var comps = URLComponents(string: "https://github.com/login/oauth/authorize")!
         comps.queryItems = [
-            .init(name: "client_id", value: config.clientId),
+            .init(name: "client_id", value: clientId),
             .init(name: "redirect_uri", value: config.redirectURI),
             .init(name: "scope", value: config.scopes.joined(separator: " ")),
             .init(name: "state", value: state),
@@ -114,14 +118,14 @@ public final class OAuthCoordinator: NSObject, ASWebAuthenticationPresentationCo
         }
     }
 
-    private func exchangeCode(_ code: String, verifier: String) async throws -> String {
+    private func exchangeCode(_ code: String, clientId: String, verifier: String) async throws -> String {
         var request = URLRequest(url: URL(string: "https://github.com/login/oauth/access_token")!)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         var comps = URLComponents()
         comps.queryItems = [
-            .init(name: "client_id", value: config.clientId),
+            .init(name: "client_id", value: clientId),
             .init(name: "code", value: code),
             .init(name: "redirect_uri", value: config.redirectURI),
             .init(name: "code_verifier", value: verifier),

@@ -31,7 +31,6 @@ targets:
         CFBundleVersion: "1"
         LSUIElement: false
         NSHumanReadableCopyright: ""
-        GitHubOAuthClientId: $(GITHUB_OAUTH_CLIENT_ID)
         CFBundleURLTypes:
           - CFBundleURLName: com.githubdashboard.oauth
             CFBundleURLSchemes: [githubdashboard]
@@ -48,4 +47,3 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.githubdashboard.macos
         MACOSX_DEPLOYMENT_TARGET: "14.0"
-        GITHUB_OAUTH_CLIENT_ID: ""

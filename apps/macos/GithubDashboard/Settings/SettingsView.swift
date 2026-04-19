@@ -16,21 +16,37 @@ struct SettingsView: View {
 
     private var accountTab: some View {
         Form {
-            if state.isAuthenticated {
-                Text("Connected to GitHub.")
-                Button("Sign out") {
-                    Task { await state.signOut() }
-                }
-            } else {
-                Text("Connect your GitHub account to start tracking PRs.")
-                Button("Connect with GitHub") {
-                    Task { await state.connect() }
+            Section("GitHub OAuth App") {
+                TextField("Client ID", text: clientIdBinding)
+                    .textFieldStyle(.roundedBorder)
+                    .disableAutocorrection(true)
+                Text("Create an OAuth App on GitHub with callback githubdashboard://oauth-callback and paste its Client ID here.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            Section {
+                if state.isAuthenticated {
+                    Text("Connected to GitHub.")
+                    Button("Sign out") {
+                        Task { await state.signOut() }
+                    }
+                } else {
+                    Button("Connect with GitHub") {
+                        Task { await state.connect() }
+                    }
+                    .disabled(state.settings.oauthClientId.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
             if let err = state.lastError {
                 Text(err).font(.caption).foregroundStyle(.red).textSelection(.enabled)
             }
         }
+    }
+
+    private var clientIdBinding: Binding<String> {
+        Binding(
+            get: { state.settings.oauthClientId },
+            set: { new in Task { await state.updateSettings { $0.oauthClientId = new } } }
+        )
     }
 
     private var notificationsTab: some View {

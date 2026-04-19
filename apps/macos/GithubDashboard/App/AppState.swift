@@ -23,10 +23,7 @@ final class AppState {
         self.storage = storage
         let kc = Keychain()
         self.client = GitHubClient(tokenProvider: kc)
-        self.oauth = OAuthCoordinator(
-            config: OAuthConfig(clientId: Self.clientIdFromBundle()),
-            store: kc
-        )
+        self.oauth = OAuthCoordinator(store: kc)
         self.presenter = UserNotificationPresenter()
         self.engine = PollingEngine(
             source: client,
@@ -52,8 +49,9 @@ final class AppState {
 
     func connect() async {
         do {
-            try await oauth.connect()
+            try await oauth.connect(clientId: settings.oauthClientId)
             isAuthenticated = true
+            lastError = nil
             await refresh()
             await engine.start()
         } catch {
@@ -99,9 +97,5 @@ final class AppState {
     private func persistSettings() async {
         try? await storage.saveSettings(settings)
         await engine.updateSettings(settings)
-    }
-
-    private static func clientIdFromBundle() -> String {
-        (Bundle.main.object(forInfoDictionaryKey: "GitHubOAuthClientId") as? String) ?? ""
     }
 }

@@ -34,12 +34,16 @@ packages/
 
 ```bash
 cd apps/macos
-GITHUB_OAUTH_CLIENT_ID=<your-client-id> xcodegen generate
+xcodegen generate
 open GithubDashboard.xcodeproj
 ```
 
-Then press ⌘R in Xcode. On first launch the app will ask for notification
-permission and show a "Connect with GitHub" button in Settings.
+Then press ⌘R in Xcode. On first launch:
+
+1. Accept notification permission.
+2. Open **Settings → Account**.
+3. Paste your GitHub OAuth **Client ID** into the text field.
+4. Click **Connect with GitHub**, authorize in the browser, and you're in.
 
 ## How it works
 
