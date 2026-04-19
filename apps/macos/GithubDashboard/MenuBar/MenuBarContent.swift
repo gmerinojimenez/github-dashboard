@@ -42,8 +42,8 @@ struct MenuBarContent: View {
                 .disabled(state.isRefreshing)
             }
             Divider()
-            Button("Settings…") {
-                NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+            SettingsLink {
+                Text("Settings…")
             }
             Button("Quit") { NSApp.terminate(nil) }
         }
