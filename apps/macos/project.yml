@@ -1,0 +1,46 @@
+name: GithubDashboard
+options:
+  bundleIdPrefix: com.githubdashboard
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+
+packages:
+  GitHubDashboardKit:
+    path: ../../packages/GitHubDashboardKit
+
+settings:
+  base:
+    SWIFT_VERSION: "5.10"
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+
+targets:
+  GithubDashboard:
+    type: application
+    platform: macOS
+    deploymentTarget: "14.0"
+    sources:
+      - path: GithubDashboard
+    info:
+      path: GithubDashboard/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: GitHub Dashboard
+        CFBundleShortVersionString: "0.1.0"
+        CFBundleVersion: "1"
+        LSUIElement: false
+        NSHumanReadableCopyright: ""
+    entitlements:
+      path: GithubDashboard/Resources/GithubDashboard.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.files.user-selected.read-only: true
+    dependencies:
+      - package: GitHubDashboardKit
+        product: GitHubDashboardKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.githubdashboard.macos
+        MACOSX_DEPLOYMENT_TARGET: "14.0"
