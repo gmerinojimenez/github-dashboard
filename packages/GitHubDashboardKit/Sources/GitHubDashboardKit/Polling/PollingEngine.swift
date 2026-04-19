@@ -13,7 +13,7 @@ public actor PollingEngine {
     private let storage: StorageProtocol
     private let diff: DiffEngine
     private let sink: EventSink
-    private let settingsProvider: @Sendable () -> AppSettings
+    private var settings: AppSettings
 
     private var task: Task<Void, Never>?
 
@@ -21,14 +21,18 @@ public actor PollingEngine {
         source: SnapshotSource,
         storage: StorageProtocol,
         sink: EventSink,
-        settingsProvider: @escaping @Sendable () -> AppSettings,
+        settings: AppSettings = .default,
         diff: DiffEngine = DiffEngine()
     ) {
         self.source = source
         self.storage = storage
         self.sink = sink
-        self.settingsProvider = settingsProvider
+        self.settings = settings
         self.diff = diff
+    }
+
+    public func updateSettings(_ settings: AppSettings) {
+        self.settings = settings
     }
 
     public func start() {
@@ -36,7 +40,7 @@ public actor PollingEngine {
         task = Task { [weak self] in
             while !Task.isCancelled {
                 await self?.runOnce()
-                let interval = self?.settingsProvider().pollingIntervalSeconds ?? 180
+                let interval = await self?.currentInterval() ?? 180
                 try? await Task.sleep(nanoseconds: UInt64(max(15, interval)) * 1_000_000_000)
             }
         }
@@ -52,13 +56,16 @@ public actor PollingEngine {
             let snapshot = try await source.fetchSnapshot()
             let previous = (try? await storage.loadSnapshot()) ?? .empty
             let rawEvents = diff.events(previous: previous, current: snapshot)
-            let settings = settingsProvider()
             let filtered = filter(events: rawEvents, settings: settings, snapshot: snapshot)
             try? await storage.saveSnapshot(snapshot)
             await sink.handle(filtered)
         } catch {
             // Swallow errors at the polling boundary; UI surfaces them separately.
         }
+    }
+
+    private func currentInterval() -> Int {
+        settings.pollingIntervalSeconds
     }
 
     private func filter(events: [NotifiableEvent], settings: AppSettings, snapshot: Snapshot) -> [NotifiableEvent] {

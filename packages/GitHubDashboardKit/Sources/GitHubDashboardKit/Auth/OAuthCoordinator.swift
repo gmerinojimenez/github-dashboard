@@ -26,9 +26,8 @@ public enum OAuthError: Error, Sendable {
     case platformUnavailable
 }
 
-public protocol TokenStore: Sendable {
+public protocol TokenStore: TokenProvider {
     func setToken(_ token: String) throws
-    func token() throws -> String?
     func clear() throws
 }
 

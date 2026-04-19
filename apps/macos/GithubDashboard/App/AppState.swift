@@ -28,20 +28,18 @@ final class AppState {
             store: kc
         )
         self.presenter = UserNotificationPresenter()
-        let engine = PollingEngine(
+        self.engine = PollingEngine(
             source: client,
             storage: storage,
-            sink: NotificationsEngine(presenter: presenter),
-            settingsProvider: { [weak self] in
-                self?.settings ?? .default
-            }
+            sink: NotificationsEngine(presenter: presenter)
         )
-        self.engine = engine
     }
 
     func bootstrap() async {
         await presenter.requestAuthorization()
-        self.settings = (try? await storage.loadSettings()) ?? .default
+        let loaded = (try? await storage.loadSettings()) ?? .default
+        self.settings = loaded
+        await engine.updateSettings(loaded)
         if let cached = try? await storage.loadSnapshot() {
             self.snapshot = cached
         }
@@ -100,6 +98,7 @@ final class AppState {
 
     private func persistSettings() async {
         try? await storage.saveSettings(settings)
+        await engine.updateSettings(settings)
     }
 
     private static func clientIdFromBundle() -> String {
