@@ -12,20 +12,23 @@ struct SettingsView: View {
         }
         .frame(width: 520, height: 420)
         .padding()
+        .onAppear {
+            // Kick off the device flow if the user clicked "Connect" in the menu bar.
+            if state.shouldAutoConnect {
+                state.shouldAutoConnect = false
+                if !state.isAuthenticated && !state.isConnecting {
+                    Task { await state.connect() }
+                }
+            }
+        }
     }
 
     private var accountTab: some View {
         Form {
-            Section("GitHub OAuth App") {
-                TextField("Client ID", text: clientIdBinding)
-                    .textFieldStyle(.roundedBorder)
-                    .disableAutocorrection(true)
-                Text("Create a GitHub OAuth App, enable Device Flow in its settings, then paste the Client ID here.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            Section {
+            Section("GitHub account") {
                 if state.isAuthenticated {
-                    Text("Connected to GitHub.")
+                    Label("Connected to GitHub.", systemImage: "checkmark.seal.fill")
+                        .foregroundStyle(.green)
                     Button("Sign out") {
                         Task { await state.signOut() }
                     }
@@ -35,10 +38,9 @@ struct SettingsView: View {
                     Button(state.isConnecting ? "Connecting…" : "Connect with GitHub") {
                         Task { await state.connect() }
                     }
-                    .disabled(
-                        state.isConnecting ||
-                        state.settings.oauthClientId.trimmingCharacters(in: .whitespaces).isEmpty
-                    )
+                    .disabled(state.isConnecting)
+                    Text("Uses GitHub Device Flow. Your token is stored securely in the macOS Keychain.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
             }
             if let err = state.lastError {
@@ -71,13 +73,6 @@ struct SettingsView: View {
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.secondary.opacity(0.08)))
-    }
-
-    private var clientIdBinding: Binding<String> {
-        Binding(
-            get: { state.settings.oauthClientId },
-            set: { new in Task { await state.updateSettings { $0.oauthClientId = new } } }
-        )
     }
 
     private var notificationsTab: some View {

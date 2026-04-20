@@ -12,6 +12,9 @@ final class AppState {
     var lastError: String?
     var pendingChallenge: DeviceFlowChallenge?
     var isConnecting: Bool = false
+    /// Set to true when the user initiated connection from the menu bar so the
+    /// Settings scene picks it up on first appearance and auto-triggers the flow.
+    var shouldAutoConnect: Bool = false
 
     private let storage: StorageProtocol
     private let client: GitHubClient
@@ -36,7 +39,12 @@ final class AppState {
 
     func bootstrap() async {
         await presenter.requestAuthorization()
-        let loaded = (try? await storage.loadSettings()) ?? .default
+        var loaded = (try? await storage.loadSettings()) ?? .default
+        // Always force the bundled client id (it's public and ships with the app).
+        if loaded.oauthClientId != AppConstants.githubClientId {
+            loaded.oauthClientId = AppConstants.githubClientId
+            try? await storage.saveSettings(loaded)
+        }
         self.settings = loaded
         await engine.updateSettings(loaded)
         if let cached = try? await storage.loadSnapshot() {

@@ -7,6 +7,11 @@ public enum NotificationScope: String, Codable, Sendable, CaseIterable {
     case both
 }
 
+public enum AppConstants {
+    /// Bundled GitHub OAuth App (Device Flow enabled). Client IDs are public by design.
+    public static let githubClientId = "Ov23lin7wI7GaLEWXpTP"
+}
+
 public struct AppSettings: Codable, Sendable, Equatable {
     public var scope: NotificationScope
     public var enabledKinds: Set<EventKind>
@@ -19,7 +24,7 @@ public struct AppSettings: Codable, Sendable, Equatable {
         enabledKinds: Set<EventKind> = Set(EventKind.allCases),
         pollingIntervalSeconds: Int = 180,
         mutedPRIds: Set<String> = [],
-        oauthClientId: String = ""
+        oauthClientId: String = AppConstants.githubClientId
     ) {
         self.scope = scope
         self.enabledKinds = enabledKinds
@@ -38,7 +43,9 @@ public struct AppSettings: Codable, Sendable, Equatable {
         self.enabledKinds = try c.decodeIfPresent(Set<EventKind>.self, forKey: .enabledKinds) ?? Set(EventKind.allCases)
         self.pollingIntervalSeconds = try c.decodeIfPresent(Int.self, forKey: .pollingIntervalSeconds) ?? 180
         self.mutedPRIds = try c.decodeIfPresent(Set<String>.self, forKey: .mutedPRIds) ?? []
-        self.oauthClientId = try c.decodeIfPresent(String.self, forKey: .oauthClientId) ?? ""
+        let stored = try c.decodeIfPresent(String.self, forKey: .oauthClientId) ?? ""
+        // Migrate older installs where the user had an empty (or outdated) client id.
+        self.oauthClientId = stored.isEmpty ? AppConstants.githubClientId : stored
     }
 
     public static let `default` = AppSettings()
