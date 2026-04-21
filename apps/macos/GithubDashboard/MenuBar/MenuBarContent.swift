@@ -22,8 +22,34 @@ struct MenuBarContent: View {
             if !state.isAuthenticated {
                 Text("Not connected to GitHub")
                     .font(.headline)
-                Button("Connect…") {
-                    Task { await state.connect() }
+                if state.isConnecting, let challenge = state.pendingChallenge {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("Enter this code on github.com:")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Text(challenge.userCode)
+                            .font(.system(.title3, design: .monospaced).weight(.bold))
+                            .textSelection(.enabled)
+                        Text("(copied to clipboard, browser opened)")
+                            .font(.caption2).foregroundStyle(.secondary)
+                    }
+                } else if state.isConnecting {
+                    HStack { ProgressView().controlSize(.small); Text("Connecting…") }
+                } else {
+                    // SettingsLink reliably opens the Settings scene from a MenuBarExtra
+                    // popover (plain Button + openSettings() doesn't). When the Settings
+                    // view appears with this flag set, it auto-starts the device flow.
+                    SettingsLink {
+                        Text("Connect…")
+                    }
+                    .simultaneousGesture(TapGesture().onEnded {
+                        state.shouldAutoConnect = true
+                    })
+                }
+                if let err = state.lastError {
+                    Text(err)
+                        .font(.caption).foregroundStyle(.red)
+                        .textSelection(.enabled)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
                 header
