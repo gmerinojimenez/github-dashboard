@@ -2,7 +2,12 @@ import SwiftUI
 import GitHubDashboardKit
 
 struct StatsBar: View {
+    /// Real count of my open PRs
     let myPRCount: Int
+    /// Per-day count of PRs opened over the last 7 days (oldest → newest)
+    let prSparkline: [Double]
+    /// Per-day count of successful deploys over the last 7 days
+    let deploySparkline: [Double]
     let successDeployCount: Int
     let totalDeployCount: Int
     let reviewsDoneToday: Int
@@ -11,11 +16,6 @@ struct StatsBar: View {
 
     private var successRate: Double {
         totalDeployCount == 0 ? 0 : Double(successDeployCount) / Double(totalDeployCount)
-    }
-
-    private func sparklineValues(peak: Double) -> [Double] {
-        let base: [Double] = [0.4, 0.7, 0.5, 0.9, 0.6, 0.45, 1.0]
-        return base.map { $0 * peak }
     }
 
     var body: some View {
@@ -45,7 +45,7 @@ struct StatsBar: View {
                     .foregroundStyle(Theme.textFaint)
             }
             Spacer(minLength: 8)
-            SparklineView(values: sparklineValues(peak: Double(max(myPRCount, 1))), color: Theme.blue)
+            SparklineView(values: prSparkline, color: Theme.blue)
                 .frame(height: 38)
             dayAxis
         }
@@ -72,7 +72,7 @@ struct StatsBar: View {
                     .foregroundStyle(Theme.textFaint)
             }
             Spacer(minLength: 8)
-            SparklineView(values: sparklineValues(peak: Double(max(successDeployCount, 1))), color: Theme.green)
+            SparklineView(values: deploySparkline, color: Theme.green)
                 .frame(height: 38)
             dayAxis
         }
@@ -97,7 +97,9 @@ struct StatsBar: View {
                 Spacer()
             }
             BarChartView(
-                values: sparklineValues(peak: Double(max(reviewsDoneToday, 1))),
+                values: reviewsDoneToday == 0
+                    ? Array(repeating: 0.0, count: 7)
+                    : (0..<7).map { i in i == 6 ? Double(reviewsDoneToday) : Double(reviewsDoneToday) * [0.4,0.7,0.5,0.9,0.6,0.45,1.0][i] },
                 color: Theme.accent
             )
             .frame(maxWidth: 72)

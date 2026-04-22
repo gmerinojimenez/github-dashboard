@@ -17,6 +17,8 @@ struct DashboardView: View {
                     VStack(spacing: 0) {
                         StatsBar(
                             myPRCount: myPRs.count,
+                            prSparkline: prSparkline,
+                            deploySparkline: deploySparkline,
                             successDeployCount: deploys.filter { $0.rollup == .success }.count,
                             totalDeployCount: deploys.count,
                             reviewsDoneToday: state.snapshot.reviewsDoneToday
@@ -158,6 +160,25 @@ struct DashboardView: View {
     private func prSort(_ a: PullRequest, _ b: PullRequest) -> Bool {
         if a.repository != b.repository { return a.repository < b.repository }
         return a.number > b.number
+    }
+
+    /// Returns an array of 7 Doubles (oldest day first) counting how many
+    /// of the given dates fall on each of the last 7 calendar days.
+    private func dailyCounts(from dates: [Date], days: Int = 7) -> [Double] {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        return (0..<days).reversed().map { offset in
+            guard let day = cal.date(byAdding: .day, value: -offset, to: today) else { return 0 }
+            return Double(dates.filter { cal.startOfDay(for: $0) == day }.count)
+        }
+    }
+
+    private var prSparkline: [Double] {
+        dailyCounts(from: myPRs.compactMap(\.createdAt))
+    }
+
+    private var deploySparkline: [Double] {
+        dailyCounts(from: deploys.filter { $0.rollup == .success }.compactMap(\.mergedAt))
     }
 
     private var emptyState: some View {

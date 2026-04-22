@@ -66,6 +66,7 @@ public struct PullRequest: Codable, Sendable, Hashable, Identifiable {
     public let lastComment: CommentSummary?
     public let isMerged: Bool
     public let mergedAt: Date?
+    public let createdAt: Date?
     public let baseRef: String?
 
     public init(
@@ -83,6 +84,7 @@ public struct PullRequest: Codable, Sendable, Hashable, Identifiable {
         lastComment: CommentSummary?,
         isMerged: Bool,
         mergedAt: Date?,
+        createdAt: Date?,
         baseRef: String?
     ) {
         self.id = id
@@ -99,6 +101,7 @@ public struct PullRequest: Codable, Sendable, Hashable, Identifiable {
         self.lastComment = lastComment
         self.isMerged = isMerged
         self.mergedAt = mergedAt
+        self.createdAt = createdAt
         self.baseRef = baseRef
     }
 }

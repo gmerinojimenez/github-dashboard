@@ -33,6 +33,7 @@ enum Queries {
       isDraft
       merged
       mergedAt
+      createdAt
       baseRefName
       repository { nameWithOwner }
       author { login }

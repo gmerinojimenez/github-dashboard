@@ -110,6 +110,7 @@ struct PRNode: Decodable {
     let isDraft: Bool?
     let merged: Bool?
     let mergedAt: Date?
+    let createdAt: Date?
     let baseRefName: String?
     let repository: Repo?
     let author: Actor?
@@ -195,6 +196,7 @@ struct PRNode: Decodable {
             lastComment: lastComment,
             isMerged: merged ?? false,
             mergedAt: mergedAt,
+            createdAt: createdAt,
             baseRef: baseRefName
         )
     }
