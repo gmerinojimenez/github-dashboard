@@ -21,6 +21,9 @@ public struct Keychain: Sendable {
         SecItemDelete(query as CFDictionary)
         var attrs = query
         attrs[kSecValueData as String] = data
+        // AfterFirstUnlock lets the app read the token on launch without
+        // triggering a keychain password prompt on every open.
+        attrs[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
         let status = SecItemAdd(attrs as CFDictionary, nil)
         guard status == errSecSuccess else { throw KeychainError.status(status) }
     }
