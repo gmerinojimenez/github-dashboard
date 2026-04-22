@@ -4,6 +4,7 @@ import GitHubDashboardKit
 struct DashboardView: View {
     @Environment(AppState.self) private var state
     @State private var selectedPR: PullRequest?
+    @State private var selectedDeploy: PullRequest?
 
     var body: some View {
         ZStack {
@@ -36,9 +37,16 @@ struct DashboardView: View {
                     .transition(.opacity)
                     .zIndex(1)
             }
+
+            if let pr = selectedDeploy {
+                DeployDetailDialog(pr: pr, onClose: { selectedDeploy = nil })
+                    .transition(.opacity)
+                    .zIndex(1)
+            }
         }
         .preferredColorScheme(.dark)
         .animation(.easeOut(duration: 0.12), value: selectedPR)
+        .animation(.easeOut(duration: 0.12), value: selectedDeploy)
     }
 
     @ViewBuilder
@@ -62,7 +70,7 @@ struct DashboardView: View {
                 emptyText: "No recent merges."
             ) {
                 ForEach(deploys) { pr in
-                    DeployCard(pr: pr)
+                    DeployCard(pr: pr, onClick: { selectedDeploy = pr })
                 }
             }
 

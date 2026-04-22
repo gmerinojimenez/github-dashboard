@@ -75,35 +75,47 @@ private func checksPill(for rollup: RollupState) -> Pill? {
 
 struct DeployCard: View {
     let pr: PullRequest
+    let onClick: () -> Void
+    @State private var hover = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 6) {
-                StatusDot(color: statusColor(for: pr.rollup))
-                Text(pr.title)
-                    .font(.system(size: 13))
-                    .foregroundStyle(Theme.text)
-                    .lineLimit(1)
-            }
-            HStack(spacing: 5) {
-                if let base = pr.baseRef {
-                    Pill(text: base, color: Theme.textFaint)
+        Button(action: onClick) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    StatusDot(color: statusColor(for: pr.rollup))
+                    Text(pr.title)
+                        .font(.system(size: 13))
+                        .foregroundStyle(Theme.text)
+                        .lineLimit(1)
                 }
-                Pill(text: deployLabel, color: statusColor(for: pr.rollup))
-                Text(relativeMergedAt)
-                    .font(.system(size: 10, design: .monospaced))
-                    .foregroundStyle(Theme.textFaint)
+                HStack(spacing: 5) {
+                    if let base = pr.baseRef {
+                        Pill(text: base, color: Theme.textFaint)
+                    }
+                    Pill(text: deployLabel, color: statusColor(for: pr.rollup))
+                    Text(relativeMergedAt)
+                        .font(.system(size: 10, design: .monospaced))
+                        .foregroundStyle(Theme.textFaint)
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Theme.bgPanel)
+            .overlay(
+                RoundedRectangle(cornerRadius: 5)
+                    .stroke(hover ? Theme.borderStrong : Theme.border, lineWidth: 1)
+            )
+            .clipShape(RoundedRectangle(cornerRadius: 5))
+            .contentShape(RoundedRectangle(cornerRadius: 5))
+        }
+        .buttonStyle(.plain)
+        .onHover { hover = $0 }
+        .contextMenu {
+            if let url = URL(string: pr.url) {
+                Link("Open in GitHub", destination: url)
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.bgPanel)
-        .overlay(
-            RoundedRectangle(cornerRadius: 5)
-                .stroke(Theme.border, lineWidth: 1)
-        )
-        .clipShape(RoundedRectangle(cornerRadius: 5))
     }
 
     private var deployLabel: String {
