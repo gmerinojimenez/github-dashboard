@@ -43,7 +43,7 @@ struct DashboardView: View {
 
     @ViewBuilder
     private var mainContent: some View {
-        HStack(spacing: 0) {
+        HSplitView {
             column(
                 title: "MY PULL REQUESTS",
                 accent: Theme.blue,
@@ -54,7 +54,6 @@ struct DashboardView: View {
                     PRCard(pr: pr, onClick: { selectedPR = pr })
                 }
             }
-            VBorder()
 
             column(
                 title: "DEPLOYMENTS",
@@ -66,7 +65,6 @@ struct DashboardView: View {
                     DeployCard(pr: pr)
                 }
             }
-            VBorder()
 
             reviewColumn
         }
@@ -120,7 +118,7 @@ struct DashboardView: View {
                 }
             }
         }
-        .frame(width: 270)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private var myPRs: [PullRequest] {
