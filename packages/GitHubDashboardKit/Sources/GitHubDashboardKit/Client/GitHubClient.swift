@@ -24,6 +24,7 @@ public actor GitHubClient: SnapshotSource {
             "mineSearch": "is:open is:pr author:@me archived:false",
             "reviewSearch": "is:open is:pr review-requested:@me archived:false",
             "mergedSearch": "is:merged is:pr author:@me archived:false",
+            "reviewedByMeSearch": "is:pr reviewed-by:@me archived:false",
         ]
         let response: DashboardResponse = try await graphQL(
             query: Queries.dashboard, variables: variables, token: token
@@ -31,7 +32,18 @@ public actor GitHubClient: SnapshotSource {
         let mine = response.data.mine.nodes.map { $0.toModel(category: .mine) }
         let review = response.data.review.nodes.map { $0.toModel(category: .reviewRequested) }
         let merged = response.data.merged.nodes.map { $0.toModel(category: .recentlyMerged) }
-        return Snapshot(takenAt: Date(), pullRequests: mine + review + merged)
+
+        let viewerLogin = response.data.viewer.login
+        let today = Calendar.current.startOfDay(for: Date())
+        let reviewsDoneToday = response.data.reviewedByMe.nodes.filter { pr in
+            (pr.reviews?.nodes ?? []).contains { review in
+                review.author?.login == viewerLogin &&
+                (review.state == "APPROVED" || review.state == "CHANGES_REQUESTED") &&
+                Calendar.current.startOfDay(for: review.submittedAt) == today
+            }
+        }.count
+
+        return Snapshot(takenAt: Date(), pullRequests: mine + review + merged, reviewsDoneToday: reviewsDoneToday)
     }
 
     private func graphQL<T: Decodable>(query: String, variables: [String: String], token: String) async throws -> T {
@@ -62,11 +74,32 @@ struct DashboardResponse: Decodable {
         let mine: Search
         let review: Search
         let merged: Search
+        let reviewedByMe: ReviewedSearch
+        let viewer: Viewer
     }
     struct Search: Decodable {
         let nodes: [PRNode]
     }
+    struct ReviewedSearch: Decodable {
+        let nodes: [ReviewedPRNode]
+    }
+    struct Viewer: Decodable {
+        let login: String
+    }
     let data: Data
+}
+
+struct ReviewedPRNode: Decodable {
+    struct Reviews: Decodable {
+        struct Node: Decodable {
+            let state: String
+            let submittedAt: Date
+            let author: PRNode.Actor?
+        }
+        let nodes: [Node]
+    }
+    let id: String?
+    let reviews: Reviews?
 }
 
 struct PRNode: Decodable {

@@ -5,7 +5,7 @@ struct StatsBar: View {
     let myPRCount: Int
     let successDeployCount: Int
     let totalDeployCount: Int
-    let reviewCount: Int
+    let reviewsDoneToday: Int
 
     private let weekDays = ["T", "F", "S", "S", "M", "T", "W"]
 
@@ -87,7 +87,7 @@ struct StatsBar: View {
                 statLabel("Reviews done")
                 Spacer(minLength: 8)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text("\(reviewCount)")
+                    Text("\(reviewsDoneToday)")
                         .font(.system(size: 34, design: .monospaced).weight(.bold))
                         .foregroundStyle(Theme.accent)
                     Text("today")
@@ -97,7 +97,7 @@ struct StatsBar: View {
                 Spacer()
             }
             BarChartView(
-                values: sparklineValues(peak: Double(max(reviewCount, 1))),
+                values: sparklineValues(peak: Double(max(reviewsDoneToday, 1))),
                 color: Theme.accent
             )
             .frame(maxWidth: 72)

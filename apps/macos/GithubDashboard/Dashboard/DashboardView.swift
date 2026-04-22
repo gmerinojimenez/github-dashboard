@@ -19,7 +19,7 @@ struct DashboardView: View {
                             myPRCount: myPRs.count,
                             successDeployCount: deploys.filter { $0.rollup == .success }.count,
                             totalDeployCount: deploys.count,
-                            reviewCount: reviews.count
+                            reviewsDoneToday: state.snapshot.reviewsDoneToday
                         )
                         mainContent
                     }

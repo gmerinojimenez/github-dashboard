@@ -2,7 +2,7 @@ import Foundation
 
 enum Queries {
     static let dashboard = """
-    query Dashboard($mineSearch: String!, $reviewSearch: String!, $mergedSearch: String!) {
+    query Dashboard($mineSearch: String!, $reviewSearch: String!, $mergedSearch: String!, $reviewedByMeSearch: String!) {
       mine: search(query: $mineSearch, type: ISSUE, first: 50) {
         nodes { ...PRFields }
       }
@@ -12,6 +12,17 @@ enum Queries {
       merged: search(query: $mergedSearch, type: ISSUE, first: 20) {
         nodes { ...PRFields }
       }
+      reviewedByMe: search(query: $reviewedByMeSearch, type: ISSUE, first: 50) {
+        nodes {
+          ... on PullRequest {
+            id
+            reviews(last: 20) {
+              nodes { state submittedAt author { login } }
+            }
+          }
+        }
+      }
+      viewer { login }
     }
 
     fragment PRFields on PullRequest {
