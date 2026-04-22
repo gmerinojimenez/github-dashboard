@@ -14,7 +14,15 @@ struct DashboardView: View {
                 HStack(spacing: 0) {
                     Sidebar()
                     VBorder()
-                    mainContent
+                    VStack(spacing: 0) {
+                        StatsBar(
+                            myPRCount: myPRs.count,
+                            successDeployCount: deploys.filter { $0.rollup == .success }.count,
+                            totalDeployCount: deploys.count,
+                            reviewsDoneToday: state.snapshot.reviewsDoneToday
+                        )
+                        mainContent
+                    }
                 }
                 StatusBar(
                     openCount: myPRs.count,

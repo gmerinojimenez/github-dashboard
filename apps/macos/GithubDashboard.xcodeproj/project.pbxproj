@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		170419F5DFC1CD66811F7913 /* MenuBarContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F11035EC40F77A425B2E11AB /* MenuBarContent.swift */; };
 		1E4AC1156C37A2FA43BEA5E2 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C979052B0C49932B6AAD336 /* SettingsView.swift */; };
+		2BF90A150E5B07E9E3390F7B /* StatsBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B14B535B0A16EE6D88E5C88 /* StatsBar.swift */; };
 		5F4C888A045637DBD822AFA2 /* GithubDashboardApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A31BB74EF7A959169D50BABE /* GithubDashboardApp.swift */; };
 		791C4F527B6A080CC21AA480 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2B04ED35B1491CE9A5479BB /* Theme.swift */; };
 		8B324FC04BE792EE16CAB3BD /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58D9FEB58B221FC284B928DE /* AppState.swift */; };
@@ -22,6 +23,7 @@
 /* Begin PBXFileReference section */
 		02DC02BBBF01BE3456D726FD /* DeployDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeployDetailView.swift; sourceTree = "<group>"; };
 		2C979052B0C49932B6AAD336 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		3B14B535B0A16EE6D88E5C88 /* StatsBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsBar.swift; sourceTree = "<group>"; };
 		4E6C9307F00DF2E12A44E19F /* GithubDashboard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GithubDashboard.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		58D9FEB58B221FC284B928DE /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
 		647FB4D5E22EED4893B59D43 /* PRRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PRRowView.swift; sourceTree = "<group>"; };
@@ -117,6 +119,7 @@
 				02DC02BBBF01BE3456D726FD /* DeployDetailView.swift */,
 				E0D2098DB32C5806992201BF /* PRDetailView.swift */,
 				647FB4D5E22EED4893B59D43 /* PRRowView.swift */,
+				3B14B535B0A16EE6D88E5C88 /* StatsBar.swift */,
 				E2B04ED35B1491CE9A5479BB /* Theme.swift */,
 			);
 			path = Dashboard;
@@ -202,6 +205,7 @@
 				BA83DC99AAD4C4316C6C8E1D /* PRDetailView.swift in Sources */,
 				8E10E84D72A96091345C35DE /* PRRowView.swift in Sources */,
 				1E4AC1156C37A2FA43BEA5E2 /* SettingsView.swift in Sources */,
+				2BF90A150E5B07E9E3390F7B /* StatsBar.swift in Sources */,
 				791C4F527B6A080CC21AA480 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
